@@ -145,6 +145,35 @@ body {
 .cyan { color: #00E5FF; }
 .green { color: #2EFF7B; }
 .beige { color: #c9b8a3; }
+
+.music-float {
+  position: fixed;
+  right: 12px;
+  bottom: 12px;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: #2EFF7B;
+  color: #000;
+  border: 2px solid #000;
+  box-shadow: 3px 3px 0 #000, inset 2px 2px 0 rgba(255,255,255,.4);
+  font-size: 22px;
+  cursor: pointer;
+  z-index: 999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  font-family: inherit;
+}
+.music-float.off {
+  background: #222;
+  color: #fff;
+  opacity: .85;
+}
+.music-float.off span {
+  text-decoration: line-through;
+}
 </style>
 </head>
 <body>
@@ -191,6 +220,8 @@ body {
 <audio id="bgMusic" loop preload="auto" autoplay playsinline>
 <source src="musica.mp3" type="audio/mpeg">
 </audio>
+
+<button id="musicFloatBtn" class="music-float" onclick="toggleMusicFloat()"><span>♪</span></button>
 
 <script>
 var audioCtx = null;
@@ -290,30 +321,72 @@ async function refreshStatus() {
   checking = false;
 }
 
-// musica de fundo
 var bg = document.getElementById('bgMusic');
+var musicBtn = document.getElementById('musicFloatBtn');
+var musicOn = true;
+var musicTimer = null;
 bg.volume = 0.25;
 bg.loop = true;
-function tryMusic() {
+
+function updateMusicBtn() {
   if (bg.paused) {
+    musicBtn.classList.add('off');
+  } else {
+    musicBtn.classList.remove('off');
+  }
+}
+
+function tryMusic() {
+  if (musicOn && bg.paused) {
     var pr = bg.play();
     if (pr) pr.catch(function(){});
   }
 }
-tryMusic();
+
+function startTrying() {
+  if (!musicTimer) musicTimer = setInterval(tryMusic, 700);
+}
+
+function stopTrying() {
+  if (musicTimer) {
+    clearInterval(musicTimer);
+    musicTimer = null;
+  }
+}
+
+function toggleMusicFloat() {
+  playClick();
+  if (bg.paused) {
+    musicOn = true;
+    tryMusic();
+    startTrying();
+  } else {
+    musicOn = false;
+    bg.pause();
+    stopTrying();
+  }
+  updateMusicBtn();
+}
+
 bg.addEventListener('playing', function() {
-  clearInterval(musicTimer);
-  document.removeEventListener('pointerdown', tryMusic);
-  document.removeEventListener('touchstart', tryMusic);
-  document.removeEventListener('click', tryMusic);
-  document.removeEventListener('keydown', tryMusic);
+  stopTrying();
+  updateMusicBtn();
 });
-var musicTimer = setInterval(tryMusic, 800);
-setTimeout(function(){ clearInterval(musicTimer); }, 20000);
+bg.addEventListener('pause', function() {
+  updateMusicBtn();
+  if (musicOn) startTrying();
+});
+bg.addEventListener('error', function() {
+  updateMusicBtn();
+});
+
+tryMusic();
+startTrying();
 document.addEventListener('pointerdown', tryMusic);
 document.addEventListener('touchstart', tryMusic);
 document.addEventListener('click', tryMusic);
 document.addEventListener('keydown', tryMusic);
+updateMusicBtn();
 
 refreshStatus();
 </script>

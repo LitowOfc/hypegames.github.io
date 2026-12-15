@@ -1,146 +1,310 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
-<head>
+<head><style>
+@font-face {
+  font-family: "Optimistic";
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url("/fonts/OptimisticAI_VF_Optimized.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Optimistic Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("/fonts/OptimisticMono_W_TextRegular.woff2") format("woff2");
+}
+:where(html) {
+  font-family: "Optimistic", system-ui, sans-serif;
+}
+:where(code, pre, kbd, samp) {
+  font-family: "Optimistic Mono", ui-monospace, monospace;
+}
+</style>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>HypeGames Network</title>
 <style>
-  /* Mojangles da FontMeme - https://fontmeme.com/fonts/mojangles-font/ */
-  /* 1) Baixa o mojangles.otf desse link e coloca na MESMA pasta do index.html */
-  /* 2) Baixa tambem o mojangles-v2.otf em https://fontmeme.com/fonts/mojangles-v2-font/ - ele tem os acentos */
-  /* A v1 so tem , . 0-9 A-Z a-z (66 glifos). A v2 cobre acentos e pontuacao. */
-  @font-face{
-    font-family:'Mojangles';
-    src: local('Mojangles'),
-         url('mojangles.otf') format('opentype'),
-         url('https://archive.org/download/minecraft-seven/Mojangles.ttf') format('truetype');
-    font-weight:normal;
-    font-style:normal;
-    font-display:swap;
-    unicode-range: U+0020-007E;
-  }
-  @font-face{
-    font-family:'Mojangles';
-    src: local('Mojangles'),
-         url('mojangles-v2.otf') format('opentype'),
-         url('mojangles.otf') format('opentype'),
-         url('https://archive.org/download/minecraft-seven/Mojangles.ttf') format('truetype');
-    font-weight:normal;
-    font-style:normal;
-    font-display:swap;
-    unicode-range: U+00A0-00FF, U+2013-2014, U+00A9;
-  }
-  @font-face{
-    font-family:'Minecraft';
-    src: local('Mojangles'),
-         url('mojangles.otf') format('opentype'),
-         url('mojangles-v2.otf') format('opentype');
-    font-weight:normal;
-    font-style:normal;
-    font-display:swap;
-  }
-*{box-sizing:border-box;-webkit-font-smoothing:none;-moz-osx-font-smoothing:unset;font-smooth:never;text-rendering:optimizeSpeed}
-  html,body,.btn,.ip-input,.mono{image-rendering:pixelated;-webkit-font-smoothing:none;font-smooth:never}
-  body{margin:0;font-family:'Mojangles','Minecraft','Courier New',monospace;background:#0a0a0a;color:#fff;min-height:100vh;background-image:url('background.jpg');background-size:cover;background-position:center;background-attachment:fixed}
-  .overlay{background:linear-gradient(to bottom,rgba(0,0,0,.38),rgba(0,0,0,.24) 45%,rgba(0,0,0,.30));min-height:100vh}
-  .wrap{max-width:720px;margin:0 auto;padding:20px 16px 32px}
-  .logo{width:100%;max-width:420px;display:block}
-  .logo-fallback{font-size:42px;line-height:1;text-shadow:3px 3px 0 #000}
-  .logo-fallback span:first-child{color:#00E5FF}
-  .btn{display:inline-flex;align-items:center;gap:8px;background:#8b8b8b;color:#fff;text-decoration:none;border:2px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.6),inset -2px -2px 0 rgba(0,0,0,.45),3px 3px 0 #000;padding:12px 18px;font-family:inherit;font-size:13px;cursor:pointer;text-shadow:2px 2px 0 #000}
-  .btn:active{transform:translate(1px,1px);box-shadow:inset 2px 2px 0 rgba(0,0,0,.4)}
-  .btn-discord{background:#5865F2}
-  .panel{background:#3a3a3a;border:2px solid #000;box-shadow:inset 2px 2px 0 rgba(255,255,255,.25),inset -2px -2px 0 rgba(0,0,0,.4),4px 4px 0 #000;padding:14px;margin-top:16px}
-  .ip-row{display:flex;gap:8px;flex-wrap:wrap}
-  .ip-input{flex:1;min-width:0;background:#111;border:2px solid #000;box-shadow:inset 2px 2px 0 rgba(0,0,0,.7);color:#fff;font-family:inherit;font-size:18px;font-weight:bold;padding:12px;text-shadow:2px 2px 0 #000;outline:none}
-  .pixel-line{height:8px;background:repeating-linear-gradient(90deg,#00E5FF 0 16px,#fff 16px 32px,#000 32px 40px);margin:20px 0}
-  .status-dot{width:16px;height:16px;background:#FFB020;box-shadow:3px 3px 0 #000,inset 2px 2px 0 rgba(255,255,255,.5)}
-  .mono{font-family:'Mojangles','Minecraft',monospace}
-  .cyan{color:#00E5FF} .green{color:#2EFF7B} .beige{color:#c9b8a3}
-  small{font-size:11px}
+@font-face {
+  font-family: 'Mojangles';
+  src: url('mojangles.otf');
+}
+@font-face {
+  font-family: 'Mojangles';
+  src: url('mojangles-v2.otf');
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Mojangles', monospace;
+  background: #0a0a0a;
+  color: #fff;
+  min-height: 100vh;
+  background-image: url('background.jpg');
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  image-rendering: pixelated;
+}
+
+.overlay {
+  background: rgba(0,0,0,0.35);
+  min-height: 100vh;
+}
+
+.wrap {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 20px 16px 32px;
+}
+
+.logo {
+  width: 100%;
+  max-width: 420px;
+  display: block;
+}
+
+.logo-fallback {
+  font-size: 42px;
+  line-height: 1;
+  text-shadow: 3px 3px 0 #000;
+}
+
+.logo-fallback span:first-child {
+  color: #00E5FF;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  background: #8b8b8b;
+  color: #fff;
+  text-decoration: none;
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(255,255,255,.6), inset -2px -2px 0 rgba(0,0,0,.45), 3px 3px 0 #000;
+  padding: 12px 18px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.btn:active {
+  transform: translate(1px,1px);
+}
+
+.btn-discord {
+  background: #5865F2;
+}
+
+.panel {
+  background: #3a3a3a;
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(255,255,255,.25), inset -2px -2px 0 rgba(0,0,0,.4), 4px 4px 0 #000;
+  padding: 14px;
+  margin-top: 16px;
+}
+
+.ip-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ip-input {
+  flex: 1;
+  min-width: 0;
+  background: #111;
+  border: 2px solid #000;
+  box-shadow: inset 2px 2px 0 rgba(0,0,0,.7);
+  color: #fff;
+  font-family: inherit;
+  font-size: 18px;
+  font-weight: bold;
+  padding: 12px;
+  text-shadow: 2px 2px 0 #000;
+  outline: none;
+}
+
+.status-dot {
+  width: 16px;
+  height: 16px;
+  background: #FFB020;
+  box-shadow: 3px 3px 0 #000, inset 2px 2px 0 rgba(255,255,255,.5);
+}
+
+.mono {
+  font-family: 'Mojangles', monospace;
+}
+
+.cyan { color: #00E5FF; }
+.green { color: #2EFF7B; }
+.beige { color: #c9b8a3; }
 </style>
 </head>
 <body>
-<div class="overlay"><div class="wrap">
-  <!-- Troque logo.png pela sua logo. Se não tiver, o texto abaixo aparece -->
-  <img src="logo.png" alt="HYPE GAMES" class="logo" onerror="this.style.display='none';document.getElementById('logoText').style.display='block'">
-  <div id="logoText" class="logo-fallback" style="display:none"><span>HYPE</span><span>GAMES</span></div>
-  <p style="text-shadow:2px 2px 0 #000;font-size:14px;line-height:1.5">Venha se divertir em um dos <span class="cyan">melhores servidores</span> da comunidade <b>0.14.3</b> e <b>0.15.10</b></p>
-  <p><a class="btn btn-discord" href="https://dsc.gg/hypegamesnetwork" target="_blank" rel="noopener" onclick="playClick()">Entrar no Discord</a></p>
-  <p class="mono" style="background:#000;display:inline-block;padding:6px 8px;font-size:11px"><span class="beige">Versões:</span> <span class="cyan">0.14.3 / 0.15.10</span></p>
-  <div class="pixel-line"></div>
-  <h2 style="font-size:14px;text-shadow:2px 2px 0 #000"><span class="cyan">■</span> STATUS DO SERVIDOR</h2>
-  <p style="font-size:13px;line-height:1.6;text-shadow:2px 2px 0 #000"><span class="cyan">Servidor BR</span> - hospedado no Brasil, <span class="green">ping baixo</span> pra quem joga no BR, sem lag.</p>
-  <div class="panel">
-    <div style="font-size:10px;letter-spacing:.15em" class="beige">ENDEREÇO DO SERVIDOR</div>
-    <div class="ip-row" style="margin-top:8px">
-      <input id="server-ip" class="ip-input" readonly value="HypeGames.blazebr.xyz:19132">
-      <button class="btn" onclick="playClick();copyIp()" id="copyBtn">Copiar</button>
-    </div>
-  </div>
-  <p style="font-size:12px;color:#c9b8a3;text-shadow:2px 2px 0 #000">Copie o endereço e adicione o servidor dentro do jogo. Entre <span class="cyan">e se divirta nos minigames disponíveis</span>.</p>
-  <div class="panel">
-    <div style="display:flex;align-items:center;gap:10px">
-      <span id="statusDot" class="status-dot"></span>
-      <b id="statusLabel" style="font-size:20px;color:#FFB020;text-shadow:2px 2px 0 #000">NÃO VERIFICADO</b>
-      <span style="margin-left:auto;font-size:11px" class="beige">PING BR</span>
-    </div>
-    <p id="statusText" style="font-size:14px">Clique em Atualizar Status para verificar.</p>
-    <p class="mono" style="font-size:11px;color:#c9b8a3">ÚLTIMA ATUALIZAÇÃO: <span id="updatedAt" style="color:#fff">—</span></p>
-    <button class="btn" id="refreshBtn" onclick="playClick();refreshStatus()">ATUALIZAR STATUS</button>
-  </div>
-  <div class="pixel-line"></div>
-  <p style="font-size:12px">Faça parte da comunidade <span class="cyan">HYPE</span>GAMES</p>
-  <p style="font-size:12px;color:#c9b8a3;line-height:1.6">Converse com outros jogadores, fique por dentro das novidades e encontre sua próxima partida.</p>
-  <footer class="mono" style="margin-top:20px;font-size:11px;color:#c9b8a3"><span class="cyan">HYPE</span>GAMES Network © Copyright 2020 - 2026</footer>
-</div></div>
+<div class="overlay">
+<div class="wrap">
+
+<img src="logo.png" alt="HYPE GAMES" class="logo" onerror="this.style.display='none';document.getElementById('logoText').style.display='block'">
+<div id="logoText" class="logo-fallback" style="display:none"><span>HYPE</span><span>GAMES</span></div>
+
+<p style="text-shadow:2px 2px 0 #000;font-size:14px;line-height:1.5">Venha se divertir em um dos <span class="cyan">melhores servidores</span> da comunidade <b>0.14.3</b> e <b>0.15.10</b></p>
+
+<p><a class="btn btn-discord" href="https://dsc.gg/hypegamesnetwork" target="_blank" rel="noopener" onclick="playClick()">Entrar no Discord</a></p>
+
+<p class="mono" style="background:#000;display:inline-block;padding:6px 8px;font-size:11px"><span class="beige">Versões:</span> <span class="cyan">0.14.3 / 0.15.10</span></p>
+
+<h2 style="font-size:14px;text-shadow:2px 2px 0 #000"><span class="cyan">■</span> STATUS DO SERVIDOR</h2>
+
+<div class="panel">
+<div style="font-size:10px;letter-spacing:.15em" class="beige">ENDEREÇO DO SERVIDOR</div>
+<div class="ip-row" style="margin-top:8px">
+<input id="server-ip" class="ip-input" readonly value="HypeGames.blazebr.xyz:19132">
+<button class="btn" onclick="playClick();copyIp()" id="copyBtn">Copiar</button>
+</div>
+</div>
+
+<p style="font-size:12px;color:#c9b8a3;text-shadow:2px 2px 0 #000">Copie o endereço e adicione o servidor dentro do jogo. Entre e se divirta nos minigames disponíveis.</p>
+
+<div class="panel">
+<div style="display:flex;align-items:center;gap:10px">
+<span id="statusDot" class="status-dot"></span>
+<b id="statusLabel" style="font-size:20px;color:#FFB020;text-shadow:2px 2px 0 #000">NÃO VERIFICADO</b>
+<span style="margin-left:auto;font-size:11px" class="beige">PING BR</span>
+</div>
+<p id="statusText" style="font-size:14px">Clique em Atualizar Status para verificar.</p>
+<p class="mono" style="font-size:11px;color:#c9b8a3">ÚLTIMA ATUALIZAÇÃO: <span id="updatedAt" style="color:#fff">—</span></p>
+<button class="btn" id="refreshBtn" onclick="playClick();refreshStatus()">ATUALIZAR STATUS</button>
+</div>
+
+<footer class="mono" style="margin-top:20px;font-size:11px;color:#c9b8a3">HYPEGAMES Network © Copyright 2020 - 2026</footer>
+
+</div>
+</div>
+
+<audio id="bgMusic" loop preload="auto" autoplay playsinline>
+<source src="musica.mp3" type="audio/mpeg">
+</audio>
+
 <script>
-let audioCtx=null;
-function playClick(){
-  try{
-    if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-    if(audioCtx.state==='suspended') audioCtx.resume();
-    const ctx=audioCtx, now=ctx.currentTime;
-    const master=ctx.createGain(); master.gain.setValueAtTime(0.0001,now); master.gain.exponentialRampToValueAtTime(0.22,now+0.002); master.gain.exponentialRampToValueAtTime(0.0001,now+0.055); master.connect(ctx.destination);
-    const osc=ctx.createOscillator(); osc.type='square'; osc.frequency.setValueAtTime(2400,now); osc.frequency.exponentialRampToValueAtTime(1100,now+0.045);
-    const og=ctx.createGain(); og.gain.setValueAtTime(0.35,now); og.gain.exponentialRampToValueAtTime(0.0001,now+0.05); osc.connect(og); og.connect(master); osc.start(now); osc.stop(now+0.06);
-  }catch(e){}
+var audioCtx = null;
+
+function playClick() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state == 'suspended') audioCtx.resume();
+    var ctx = audioCtx;
+    var now = ctx.currentTime;
+    var master = ctx.createGain();
+    master.gain.setValueAtTime(0.0001, now);
+    master.gain.exponentialRampToValueAtTime(0.22, now + 0.002);
+    master.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+    master.connect(ctx.destination);
+    var osc = ctx.createOscillator();
+    osc.type = 'square';
+    osc.frequency.setValueAtTime(2400, now);
+    osc.frequency.exponentialRampToValueAtTime(1100, now + 0.045);
+    var og = ctx.createGain();
+    og.gain.setValueAtTime(0.35, now);
+    og.gain.exponentialRampToValueAtTime(0.0001, now + 0.05);
+    osc.connect(og);
+    og.connect(master);
+    osc.start(now);
+    osc.stop(now + 0.06);
+  } catch(e) {}
 }
-function copyIp(){
-  const el=document.getElementById('server-ip'); el.select(); try{document.execCommand('copy');}catch(e){}
-  const b=document.getElementById('copyBtn'); b.textContent='Copiado!'; setTimeout(()=>b.textContent='Copiar',2000);
-  try{navigator.clipboard.writeText(el.value);}catch(e){}
+
+function copyIp() {
+  var el = document.getElementById('server-ip');
+  el.select();
+  try { document.execCommand('copy'); } catch(e) {}
+  var b = document.getElementById('copyBtn');
+  b.textContent = 'Copiado!';
+  setTimeout(function(){ b.textContent = 'Copiar'; }, 2000);
+  try { navigator.clipboard.writeText(el.value); } catch(e) {}
 }
-let checking=false;
-async function refreshStatus(){
-  if(checking) return; checking=true;
-  const label=document.getElementById('statusLabel'), dot=document.getElementById('statusDot'), txt=document.getElementById('statusText'), btn=document.getElementById('refreshBtn');
-  label.textContent='VERIFICANDO...'; label.style.color='#FFB020'; dot.style.background='#FFB020'; txt.textContent='Verificando o status do servidor...'; btn.textContent='Verificando...'; btn.disabled=true;
-  let data=null;
-  try{
-    const r=await fetch('https://api.mcstatus.io/v2/status/bedrock/HypeGames.blazebr.xyz:19132');
-    if(r.ok) data=await r.json();
-  }catch(e){}
-  if(!data){
-    try{
-      const r2=await fetch('https://api.allorigins.win/raw?url='+encodeURIComponent('https://minecraftpocket-servers.com/server/134796/'));
-      if(r2.ok){ const html=await r2.text(); const m=html.match(/(\d+)\s*\/\s*(\d+)/); if(m) data={online:true,players:{online:parseInt(m[1]),max:parseInt(m[2])},version:{name_clean:'0.15.10 alpha'}}; }
-    }catch(e){}
+
+var checking = false;
+
+async function refreshStatus() {
+  if (checking) return;
+  checking = true;
+  var label = document.getElementById('statusLabel');
+  var dot = document.getElementById('statusDot');
+  var txt = document.getElementById('statusText');
+  var btn = document.getElementById('refreshBtn');
+  label.textContent = 'VERIFICANDO...';
+  label.style.color = '#FFB020';
+  dot.style.background = '#FFB020';
+  txt.textContent = 'Verificando o status do servidor...';
+  btn.textContent = 'Verificando...';
+  btn.disabled = true;
+
+  var data = null;
+  try {
+    var r = await fetch('https://api.mcstatus.io/v2/status/bedrock/HypeGames.blazebr.xyz:19132');
+    if (r.ok) data = await r.json();
+  } catch(e) {}
+
+  if (!data) {
+    try {
+      var r2 = await fetch('https://api.allorigins.win/raw?url=' + encodeURIComponent('https://minecraftpocket-servers.com/server/134796/'));
+      if (r2.ok) {
+        var html = await r2.text();
+        var m = html.match(/(\d+)\s*\/\s*(\d+)/);
+        if (m) data = { online: true, players: { online: parseInt(m[1]), max: parseInt(m[2]) }, version: { name_clean: '0.15.10 alpha' } };
+      }
+    } catch(e) {}
   }
-  const now=new Date(); document.getElementById('updatedAt').textContent=now.toLocaleTimeString('pt-BR');
-  if(data && data.online){
-    label.textContent='ONLINE'; label.style.color='#2EFF7B'; dot.style.background='#2EFF7B';
-    const p=data.players?data.players.online+' / '+data.players.max+' jogadores online':'Servidor online';
-    const v=data.version?(data.version.name_clean||data.version.name||''):'';
-    txt.textContent=p+(v?' — Versão: '+v:'');
-  }else if(data && data.online===false){
-    label.textContent='OFFLINE'; label.style.color='#FF2E2E'; dot.style.background='#FF2E2E'; txt.textContent='O servidor está offline no momento, tenta de novo já já.';
-  }else{
-    label.textContent='NÃO VERIFICADO'; label.style.color='#FFB020'; dot.style.background='#FFB020'; txt.textContent='Não deu pra verificar agora, tenta de novo';
+
+  var now = new Date();
+  document.getElementById('updatedAt').textContent = now.toLocaleTimeString('pt-BR');
+
+  if (data && data.online) {
+    label.textContent = 'ONLINE';
+    label.style.color = '#2EFF7B';
+    dot.style.background = '#2EFF7B';
+    var p = data.players ? data.players.online + ' / ' + data.players.max + ' jogadores online' : 'Servidor online';
+    var v = data.version ? (data.version.name_clean || data.version.name || '') : '';
+    txt.textContent = p + (v ? ' — Versão: ' + v : '');
+  } else if (data && data.online == false) {
+    label.textContent = 'OFFLINE';
+    label.style.color = '#FF2E2E';
+    dot.style.background = '#FF2E2E';
+    txt.textContent = 'O servidor está offline no momento, tenta de novo já já.';
+  } else {
+    label.textContent = 'NÃO VERIFICADO';
+    label.style.color = '#FFB020';
+    dot.style.background = '#FFB020';
+    txt.textContent = 'Não deu pra verificar agora, tenta de novo';
   }
-  btn.textContent='ATUALIZAR STATUS'; btn.disabled=false; checking=false;
+
+  btn.textContent = 'ATUALIZAR STATUS';
+  btn.disabled = false;
+  checking = false;
 }
+
+// musica de fundo
+var bg = document.getElementById('bgMusic');
+bg.volume = 0.25;
+bg.play().catch(function(){});
+function startMusic() {
+  bg.play().catch(function(){});
+  document.removeEventListener('pointerdown', startMusic);
+  document.removeEventListener('touchstart', startMusic);
+  document.removeEventListener('click', startMusic);
+}
+document.addEventListener('pointerdown', startMusic);
+document.addEventListener('touchstart', startMusic);
+document.addEventListener('click', startMusic);
+
 refreshStatus();
 </script>
-</body>
+<script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
 </html>

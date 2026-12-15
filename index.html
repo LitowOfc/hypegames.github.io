@@ -293,16 +293,27 @@ async function refreshStatus() {
 // musica de fundo
 var bg = document.getElementById('bgMusic');
 bg.volume = 0.25;
-bg.play().catch(function(){});
-function startMusic() {
-  bg.play().catch(function(){});
-  document.removeEventListener('pointerdown', startMusic);
-  document.removeEventListener('touchstart', startMusic);
-  document.removeEventListener('click', startMusic);
+bg.loop = true;
+function tryMusic() {
+  if (bg.paused) {
+    var pr = bg.play();
+    if (pr) pr.catch(function(){});
+  }
 }
-document.addEventListener('pointerdown', startMusic);
-document.addEventListener('touchstart', startMusic);
-document.addEventListener('click', startMusic);
+tryMusic();
+bg.addEventListener('playing', function() {
+  clearInterval(musicTimer);
+  document.removeEventListener('pointerdown', tryMusic);
+  document.removeEventListener('touchstart', tryMusic);
+  document.removeEventListener('click', tryMusic);
+  document.removeEventListener('keydown', tryMusic);
+});
+var musicTimer = setInterval(tryMusic, 800);
+setTimeout(function(){ clearInterval(musicTimer); }, 20000);
+document.addEventListener('pointerdown', tryMusic);
+document.addEventListener('touchstart', tryMusic);
+document.addEventListener('click', tryMusic);
+document.addEventListener('keydown', tryMusic);
 
 refreshStatus();
 </script>

@@ -49,9 +49,6 @@
   .cyan{color:#00E5FF} .green{color:#2EFF7B} .beige{color:#c9b8a3}
   small{font-size:11px}
 
-  .music-float{position:fixed;right:12px;bottom:12px;width:44px;height:44px;border-radius:50%;background:#2EFF7B;color:#000;border:2px solid #000;box-shadow:3px 3px 0 #000,inset 2px 2px 0 rgba(255,255,255,.4);font-size:22px;cursor:pointer;z-index:999;display:flex;align-items:center;justify-content:center;padding:0;font-family:inherit}
-  .music-float.off{background:#222;color:#fff;opacity:.85}
-  .music-float.off span{text-decoration:line-through}
 </style>
 </head>
 <body>
@@ -131,94 +128,10 @@ async function refreshStatus(){
   btn.textContent='ATUALIZAR STATUS'; btn.disabled=false; checking=false;
 }
 
-var musicBtn=document.getElementById('musicFloatBtn');
-var musicOn=true;
-var musicTimer=null;
-var musicBuffer=null;
-var musicSource=null;
-var musicPlaying=false;
-var musicLoading=false;
-function updateMusicBtn(){ if(musicPlaying){ musicBtn.classList.remove('off'); } else { musicBtn.classList.add('off'); } }
-function getMusicCtx(){
-  if(!audioCtx) audioCtx=new (window.AudioContext||window.webkitAudioContext)();
-  if(audioCtx.state==='suspended') audioCtx.resume();
-  return audioCtx;
-}
-async function loadMusic(){
-  if(musicBuffer) return musicBuffer;
-  if(musicLoading) return null;
-  musicLoading=true;
-  var urls=['musica.mp3','/hypegames.github.io/musica.mp3','musica.m4a','musica.ogg'];
-  for(var i=0;i<urls.length;i++){
-    try{
-      var r=await fetch(urls[i]);
-      if(!r.ok) continue;
-      var buf=await r.arrayBuffer();
-      var ctx=getMusicCtx();
-      var decoded=await ctx.decodeAudioData(buf);
-      musicBuffer=decoded;
-      musicLoading=false;
-      return decoded;
-    }catch(e){}
-  }
-  musicLoading=false;
-  return null;
-}
-async function startWebMusic(){
-  if(musicPlaying) return;
-  if(!musicBuffer){
-    var b=await loadMusic();
-    if(!b) return;
-  }
-  try{
-    var ctx=getMusicCtx();
-    var src=ctx.createBufferSource();
-    src.buffer=musicBuffer;
-    src.loop=true;
-    var g=ctx.createGain();
-    g.gain.value=1;
-    src.connect(g);
-    g.connect(ctx.destination);
-    src.start(0);
-    musicSource=src;
-    musicPlaying=true;
-    updateMusicBtn();
     stopTrying();
   }catch(e){}
 }
-function stopWebMusic(){
-  try{ if(musicSource) musicSource.stop(); }catch(e){}
-  musicSource=null;
-  musicPlaying=false;
-  updateMusicBtn();
-}
-function tryMusic(){ if(musicOn && !musicPlaying) startWebMusic(); }
-function startTrying(){ if(!musicTimer) musicTimer=setInterval(tryMusic,700); }
-function stopTrying(){ if(musicTimer){ clearInterval(musicTimer); musicTimer=null; } }
-function toggleMusicFloat(){
-  if(musicPlaying){
-    musicOn=false;
-    stopWebMusic();
-    stopTrying();
-    playClick();
-  }else{
-    musicOn=true;
-    playClick();
-    tryMusic();
-    startTrying();
-  }
-  updateMusicBtn();
-}
-tryMusic();
-startTrying();
-document.addEventListener('pointerdown',tryMusic);
-document.addEventListener('touchstart',tryMusic);
-document.addEventListener('click',tryMusic);
-document.addEventListener('keydown',tryMusic);
-updateMusicBtn();
-
 refreshStatus();
 </script>
-<button id="musicFloatBtn" class="music-float" onclick="toggleMusicFloat()"><span>♪</span></button>
 <script>(function(){var loc=location.href.replace(/#.*$/,"");var ATTR_NAMES=["data-product-id","data-productid","data-product_id","product-id","productid","product_id","data-source-entity-id","source-entity-id","source_entity_id","data-product","data-metadata","data-meta"];var DATASET_KEYS=["productId","productid","product_id","sourceEntityId","sourceentityid","source_entity_id","product","metadata","meta"];function readProductId(value){if(typeof value!=="string"||value.length===0)return null;if(/^[0-9]{6,}$/.test(value))return value;var match=value.match(/(?:product(?:_|-)?id|source(?:_|-)?entity(?:_|-)?id)["'=:\s]+([0-9]{6,})/i);return match?match[1]:null}function extractProductId(start){for(var node=start;node&&node!==document.body;node=node.parentElement){for(var i=0;i<ATTR_NAMES.length;i++){var attrValue=node.getAttribute&&node.getAttribute(ATTR_NAMES[i]);var attrProductId=readProductId(attrValue);if(attrProductId)return attrProductId}var dataset=node.dataset||null;if(dataset){for(var j=0;j<DATASET_KEYS.length;j++){var dataValue=dataset[DATASET_KEYS[j]];var dataProductId=readProductId(dataValue);if(dataProductId)return dataProductId}}}return null}function isInlineMediaSlotElement(node){return !!(node&&node.getAttribute&&node.getAttribute("data-clippy-inline-media-slot")!==null)}function findInlineMediaSlot(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(isInlineMediaSlotElement(node))return node}return null}function readInlineMediaUrl(node){if(!node)return null;return node.getAttribute&&((node.getAttribute("data-clippy-inline-media-url")||node.getAttribute("data-url")||node.getAttribute("data_url")))||node.href||null}function stripHash(url){return String(url).replace(/#.*$/,"")}function urlsMatch(a,b){if(!a||!b)return false;try{return stripHash(new URL(a,loc).href)===stripHash(new URL(b,loc).href)}catch(_){return stripHash(a)===stripHash(b)}}function isFirstPartyReelUrl(value){try{var url=new URL(value,loc);if(url.protocol!=="https:")return false;var host=url.hostname.toLowerCase();var supported=host==="instagram.com"||host.endsWith(".instagram.com")||host==="facebook.com"||host.endsWith(".facebook.com");return supported&&/\/reels?\//i.test(url.pathname)}catch(_){return false}}function isInlineMediaUrlClick(node,href){var slot=findInlineMediaSlot(node);if(!slot)return false;var slotUrl=readInlineMediaUrl(slot);if(slotUrl)return urlsMatch(href,slotUrl);return isFirstPartyReelUrl(href)}function findDataHref(start){for(var node=start;node&&node!==document.body;node=node.parentElement){if(node.getAttribute){var href=node.getAttribute("data-href")||node.getAttribute("data-url");if(href)return{href:href,node:node}}}return null}var nativeOpen=window.open;window.open=function(url){if(parent!==window&&typeof url==="string"&&/^https?:\/\//.test(url)){if(navigator.userActivation&&navigator.userActivation.isActive)parent.postMessage({type:"ecto:usercontent-link-click",href:url},"*");return null}return nativeOpen?nativeOpen.apply(window,arguments):null};document.addEventListener("click",function(e){var target=e.target instanceof Element?e.target:null;if(!target)return;if(parent===window)return;var a=target.closest?target.closest("a[href]"):null;if(a&&a.href&&/^https?:\/\//.test(a.href)&&a.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(a,a.href))return;var productId=extractProductId(target)||extractProductId(a);if(productId){e.preventDefault();parent.postMessage({type:"ecto-artifact-link-click",productId:productId},"*");return}e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:a.href},"*");return}var dataHref=findDataHref(target);if(dataHref&&/^https?:\/\//.test(dataHref.href)&&dataHref.href.replace(/#.*$/,"")!==loc){if(isInlineMediaUrlClick(dataHref.node,dataHref.href))return;e.preventDefault();parent.postMessage({type:"ecto:usercontent-link-click",href:dataHref.href},"*")}},true)})();</script><script>(function(){var FOCUS_TYPE="ecto:artifact-focus-request";var CLOSE_TYPE="ecto:artifact-close-request";function focusArtifactDocument(){var body=document.body;if(!body)return;try{window.focus();}catch(e){}if(!body.hasAttribute("tabindex"))body.setAttribute("tabindex","-1");try{body.focus({preventScroll:true});}catch(e){try{body.focus();}catch(e2){}}}window.addEventListener("message",function(event){if(event.source!==window.parent)return;var data=event.data;if(!data||typeof data!=="object"||data.type!==FOCUS_TYPE)return;if(document.readyState==="loading"){document.addEventListener("DOMContentLoaded",focusArtifactDocument,{once:true});return;}focusArtifactDocument();});window.addEventListener("keydown",function(event){if(event.key!=="Escape")return;window.setTimeout(function(){if(event.defaultPrevented)return;window.parent.postMessage({type:CLOSE_TYPE},"*");},0);});})();</script></body>
 </html>
